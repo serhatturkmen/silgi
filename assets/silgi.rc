@@ -1,0 +1,29 @@
+#pragma code_page(65001)
+1 ICON "silgi.ico"
+1 24 "silgi.manifest"
+
+1 VERSIONINFO
+FILEVERSION 0,1,0,0
+PRODUCTVERSION 0,1,0,0
+FILEOS 0x40004
+FILETYPE 0x1
+BEGIN
+  BLOCK "StringFileInfo"
+  BEGIN
+    BLOCK "041F04B0"
+    BEGIN
+      VALUE "CompanyName", "Serhat Türkmen"
+      VALUE "FileDescription", "Silgi - temiz program kaldırıcı"
+      VALUE "FileVersion", "0.1.0"
+      VALUE "InternalName", "silgi"
+      VALUE "LegalCopyright", "MIT Lisansı"
+      VALUE "OriginalFilename", "silgi.exe"
+      VALUE "ProductName", "Silgi"
+      VALUE "ProductVersion", "0.1.0"
+    END
+  END
+  BLOCK "VarFileInfo"
+  BEGIN
+    VALUE "Translation", 0x041F, 1200
+  END
+END
