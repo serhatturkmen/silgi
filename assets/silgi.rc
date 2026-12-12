@@ -3,8 +3,8 @@
 1 24 "silgi.manifest"
 
 1 VERSIONINFO
-FILEVERSION 0,1,0,0
-PRODUCTVERSION 0,1,0,0
+FILEVERSION 0,2,0,0
+PRODUCTVERSION 0,2,0,0
 FILEOS 0x40004
 FILETYPE 0x1
 BEGIN
@@ -14,12 +14,12 @@ BEGIN
     BEGIN
       VALUE "CompanyName", "Serhat Türkmen"
       VALUE "FileDescription", "Silgi - temiz program kaldırıcı"
-      VALUE "FileVersion", "0.1.0"
+      VALUE "FileVersion", "0.2.0"
       VALUE "InternalName", "silgi"
       VALUE "LegalCopyright", "MIT Lisansı"
       VALUE "OriginalFilename", "silgi.exe"
       VALUE "ProductName", "Silgi"
-      VALUE "ProductVersion", "0.1.0"
+      VALUE "ProductVersion", "0.2.0"
     END
   END
   BLOCK "VarFileInfo"

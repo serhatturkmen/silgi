@@ -70,9 +70,9 @@ pub enum LeftoverKind {
 impl LeftoverKind {
     pub fn label(self) -> &'static str {
         match self {
-            LeftoverKind::File => "Dosya",
-            LeftoverKind::Folder => "Klasör",
-            LeftoverKind::Registry => "Kayıt",
+            LeftoverKind::File => crate::i18n::t("Dosya", "File"),
+            LeftoverKind::Folder => crate::i18n::t("Klasör", "Folder"),
+            LeftoverKind::Registry => crate::i18n::t("Kayıt", "Registry"),
         }
     }
 }
@@ -115,7 +115,8 @@ pub fn format_size(bytes: u64) -> String {
     } else {
         format!("{:.1}", value)
     };
-    format!("{} {}", text.replace('.', ","), UNITS[unit])
+    let text = if crate::i18n::is_en() { text } else { text.replace('.', ",") };
+    format!("{} {}", text, UNITS[unit])
 }
 
 /// "20231105" -> "05.11.2023"

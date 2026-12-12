@@ -239,7 +239,7 @@ pub fn run_uninstall(p: &Program, quiet: bool) -> Outcome {
         );
         return match powershell(&script) {
             Ok(o) if o.status.success() && !still_installed(p) => Outcome::Removed,
-            Ok(o) => Outcome::Failed(String::from_utf8_lossy(&o.stderr).lines().next().unwrap_or("Kaldırılamadı").to_string()),
+            Ok(o) => Outcome::Failed(String::from_utf8_lossy(&o.stderr).lines().next().unwrap_or(crate::i18n::t("Kaldırılamadı", "Could not uninstall")).to_string()),
             Err(e) => Outcome::Failed(e.to_string()),
         };
     }
@@ -254,7 +254,7 @@ pub fn run_uninstall(p: &Program, quiet: bool) -> Outcome {
         c
     } else {
         if !Path::new(&exe).exists() {
-            return Outcome::Failed(format!("Kaldırıcı bulunamadı: {exe}"));
+            return Outcome::Failed(tf!("Kaldırıcı bulunamadı: {exe}", "Uninstaller not found: {exe}"));
         }
         let mut c = Command::new(&exe);
         if !args.is_empty() {
@@ -265,7 +265,7 @@ pub fn run_uninstall(p: &Program, quiet: bool) -> Outcome {
 
     let status = match cmd.status() {
         Ok(s) => s,
-        Err(e) => return Outcome::Failed(format!("Kaldırıcı başlatılamadı: {e}")),
+        Err(e) => return Outcome::Failed(tf!("Kaldırıcı başlatılamadı: {e}", "Could not start uninstaller: {e}")),
     };
 
     // Yardımcı süreçler bitene ya da kayıt silinene kadar bekle (en fazla 30 dk).
@@ -283,7 +283,7 @@ pub fn run_uninstall(p: &Program, quiet: bool) -> Outcome {
     if !still_installed(p) {
         Outcome::Removed
     } else if status.code() == Some(1602) {
-        Outcome::Failed("Kaldırma iptal edildi".into())
+        Outcome::Failed(crate::i18n::t("Kaldırma iptal edildi", "Uninstall cancelled").into())
     } else {
         Outcome::StillPresent
     }
@@ -297,7 +297,7 @@ pub fn create_restore_point() -> Result<(), String> {
     if o.status.success() {
         Ok(())
     } else {
-        Err("Geri yükleme noktası oluşturulamadı (Sistem Koruması kapalı olabilir)".into())
+        Err(crate::i18n::t("Geri yükleme noktası oluşturulamadı (Sistem Koruması kapalı olabilir)", "Could not create a restore point (System Protection may be off)").into())
     }
 }
 
@@ -388,7 +388,7 @@ pub fn scan_leftovers(p: &Program, include_entry: bool) -> Vec<Leftover> {
             if open(r, KEY_READ).is_ok() {
                 out.push(Leftover {
                     kind: LeftoverKind::Registry,
-                    path: format!("{}  (kaldırma kaydı)", r.display()),
+                    path: tf!("{}  (kaldırma kaydı)", "{}  (uninstall entry)", r.display()),
                     reg: Some(r.clone()),
                     size_bytes: 0,
                     confidence: Confidence::High,

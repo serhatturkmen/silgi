@@ -37,6 +37,7 @@ Popüler kaldırıcıların çoğu ücretli sürüm reklamı yapıyor, özellikl
 - **Zorla kaldırma**: kaldırıcısı bozuk ya da eksik programlar için
 - İsteğe bağlı **geri yükleme noktası** oluşturma
 - Koyu ve açık tema
+- Türkçe ve İngilizce arayüz (Windows diline göre seçilir, Ayarlar'dan değiştirilebilir)
 
 ## Güvenlik
 
@@ -103,7 +104,6 @@ ui/
 - [ ] Windows güncellemelerini listeleme ve kaldırma
 - [ ] winget ile program güncellemelerini gösterme
 - [ ] Kaldırma geçmişi
-- [ ] İngilizce arayüz
 
 ## Katkı
 

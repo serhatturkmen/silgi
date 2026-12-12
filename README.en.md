@@ -39,6 +39,7 @@ Most popular uninstallers push paid upgrades, lock features, try to install othe
 - **Forced uninstall** for programs with a broken or missing uninstaller
 - Optional **system restore point** before uninstalling
 - Dark and light theme
+- Turkish and English interface (picked from the Windows language, switchable in Settings)
 
 ## Safety
 
@@ -60,8 +61,6 @@ Download `silgi-vX.Y.Z-portable.exe` from the [Releases](https://github.com/serh
 - Settings and registry backups are kept in `%LOCALAPPDATA%\Silgi`. To remove the app, delete the exe and that folder.
 
 > Windows SmartScreen may warn about unsigned executables. Click "More info > Run anyway". The source code is open, so you can also build it yourself.
-
-The interface is currently in Turkish; an English UI is on the roadmap.
 
 ## Building
 
@@ -107,7 +106,6 @@ ui/
 - [ ] List and remove Windows updates
 - [ ] Show program updates via winget
 - [ ] Uninstall history
-- [ ] English interface
 
 ## Contributing
 

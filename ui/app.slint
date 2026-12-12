@@ -1,8 +1,8 @@
 import { ListView, ScrollView, Palette } from "std-widgets.slint";
-import { Theme, Icons } from "theme.slint";
+import { Theme, Icons, L } from "theme.slint";
 import { Icon, Button, IconButton, Check, Toggle, SearchBox, Segmented, NavItem, Avatar, Dots, Badge } from "widgets.slint";
 
-export { Theme }
+export { Theme, L }
 
 export struct ProgramRow {
     id: string,
@@ -29,6 +29,7 @@ export struct JobItem {
 export struct LeftoverRow {
     checked: bool,
     kind: string,
+    kind-id: int,
     path: string,
     size: string,
     medium: bool,
@@ -80,7 +81,7 @@ component ProgramRowView inherits Rectangle {
                 overflow: elide;
             }
             Text {
-                text: entry.publisher == "" ? "Bilinmeyen yayıncı" : entry.publisher;
+                text: entry.publisher == "" ? L.t("Bilinmeyen yayıncı", "Unknown publisher") : entry.publisher;
                 font-size: 12px;
                 color: Theme.muted;
                 overflow: elide;
@@ -111,7 +112,7 @@ component ProgramRowView inherits Rectangle {
             vertical-alignment: center;
         }
         Rectangle {
-            width: 150px;
+            width: 160px;
             HorizontalLayout {
                 alignment: end;
                 spacing: 2px;
@@ -136,7 +137,7 @@ component ProgramRowView inherits Rectangle {
                     background: u.has-hover ? Theme.accent : Theme.accent-soft;
                     animate background { duration: 100ms; }
                     ut := Text {
-                        text: "Kaldır";
+                        text: L.t("Kaldır", "Uninstall");
                         font-size: 12.5px;
                         font-weight: 600;
                         color: u.has-hover ? Theme.on-accent : Theme.accent;
@@ -205,7 +206,7 @@ component SettingRow inherits Rectangle {
             Text { text: subtitle; font-size: 12px; color: Theme.muted; wrap: word-wrap; }
         }
         Rectangle {
-            width: 120px;
+            width: 180px;
             HorizontalLayout {
                 alignment: end;
                 @children
@@ -241,7 +242,7 @@ export component AppWindow inherits Window {
     in property <bool> store-loading;
     in-out property <string> search;
     in-out property <int> sort: 0;
-    in property <string> version: "0.1.0";
+    in property <string> version: "0.2.0";
 
     // --- onay penceresi ---
     in property <bool> confirm-open;
@@ -284,6 +285,7 @@ export component AppWindow inherits Window {
     callback job-close();
     callback open-backups();
     callback theme-changed();
+    callback language-changed();
 
     HorizontalLayout {
         // ------------------------------------------------------------ kenar çubuğu
@@ -315,12 +317,12 @@ export component AppWindow inherits Window {
                         alignment: center;
                         spacing: 1px;
                         Text { text: "Silgi"; font-size: 17px; font-weight: 700; color: Theme.text; }
-                        Text { text: "Temiz kaldırma"; font-size: 11.5px; color: Theme.muted; }
+                        Text { text: L.t("Temiz kaldırma", "Clean uninstalls"); font-size: 11.5px; color: Theme.muted; }
                     }
                 }
 
                 HorizontalLayout { padding-left: 8px; Text {
-                    text: "KALDIR";
+                    text: L.t("KALDIR", "UNINSTALL");
                     font-size: 10.5px;
                     font-weight: 700;
                     letter-spacing: 1px;
@@ -330,21 +332,21 @@ export component AppWindow inherits Window {
                 } }
                 NavItem {
                     icon: Icons.monitor;
-                    text: "Programlar";
+                    text: L.t("Programlar", "Programs");
                     badge: desktop-count;
                     active: page == 0;
                     clicked => { root.page = 0; root.page-changed(0); }
                 }
                 NavItem {
                     icon: Icons.bag;
-                    text: "Store uygulamaları";
+                    text: L.t("Store uygulamaları", "Store apps");
                     badge: store-count;
                     active: page == 1;
                     clicked => { root.page = 1; root.page-changed(1); }
                 }
                 Rectangle { height: 14px; }
                 HorizontalLayout { padding-left: 8px; Text {
-                    text: "UYGULAMA";
+                    text: L.t("UYGULAMA", "APP");
                     font-size: 10.5px;
                     font-weight: 700;
                     letter-spacing: 1px;
@@ -354,7 +356,7 @@ export component AppWindow inherits Window {
                 } }
                 NavItem {
                     icon: Icons.sliders;
-                    text: "Ayarlar";
+                    text: L.t("Ayarlar", "Settings");
                     active: page == 2;
                     clicked => { root.page = 2; root.page-changed(2); }
                 }
@@ -372,9 +374,9 @@ export component AppWindow inherits Window {
                         Icon { y: 12px; data: Icons.shield; size: 18px; color: Theme.success; }
                         VerticalLayout {
                             spacing: 3px;
-                            Text { text: "Reklam yok"; font-size: 12.5px; font-weight: 600; color: Theme.text; }
+                            Text { text: L.t("Reklam yok", "No ads"); font-size: 12.5px; font-weight: 600; color: Theme.text; }
                             Text {
-                                text: "Ücretli sürüm, telemetri ya da paket yazılım yok. Açık kaynak.";
+                                text: L.t("Ücretli sürüm, telemetri ya da paket yazılım yok. Açık kaynak.", "No paid tier, telemetry or bundled software. Open source.");
                                 font-size: 11px;
                                 color: Theme.muted;
                                 wrap: word-wrap;
@@ -418,7 +420,7 @@ export component AppWindow inherits Window {
                         spacing: 4px;
                         horizontal-stretch: 1;
                         Text {
-                            text: page == 0 ? "Programlar" : "Store uygulamaları";
+                            text: page == 0 ? L.t("Programlar", "Programs") : L.t("Store uygulamaları", "Store apps");
                             font-size: 24px;
                             font-weight: 700;
                             color: Theme.text;
@@ -442,11 +444,11 @@ export component AppWindow inherits Window {
                     SearchBox {
                         horizontal-stretch: 1;
                         text <=> root.search;
-                        placeholder: "Program ya da yayıncı ara…";
+                        placeholder: L.t("Program ya da yayıncı ara…", "Search programs or publishers…");
                         edited(t) => { root.search-edited(t); }
                     }
                     Segmented {
-                        items: ["Ad", "Boyut", "Tarih"];
+                        items: [L.t("Ad", "Name"), L.t("Boyut", "Size"), L.t("Tarih", "Date")];
                         current <=> root.sort;
                         changed(i) => { root.sort-changed(i); }
                     }
@@ -468,11 +470,11 @@ export component AppWindow inherits Window {
                         }
                     }
                     Text { width: 38px; }
-                    Text { text: "AD"; horizontal-stretch: 1; font-size: 10.5px; font-weight: 700; letter-spacing: 0.8px; color: Theme.faint; vertical-alignment: center; }
-                    Text { text: "SÜRÜM"; width: 130px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.8px; color: Theme.faint; vertical-alignment: center; }
-                    Text { text: "BOYUT"; width: 80px; horizontal-alignment: right; font-size: 10.5px; font-weight: 700; letter-spacing: 0.8px; color: Theme.faint; vertical-alignment: center; }
-                    Text { text: "KURULUM"; width: 84px; horizontal-alignment: right; font-size: 10.5px; font-weight: 700; letter-spacing: 0.8px; color: Theme.faint; vertical-alignment: center; }
-                    Text { width: 150px; }
+                    Text { text: L.t("AD", "NAME"); horizontal-stretch: 1; font-size: 10.5px; font-weight: 700; letter-spacing: 0.8px; color: Theme.faint; vertical-alignment: center; }
+                    Text { text: L.t("SÜRÜM", "VERSION"); width: 130px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.8px; color: Theme.faint; vertical-alignment: center; }
+                    Text { text: L.t("BOYUT", "SIZE"); width: 80px; horizontal-alignment: right; font-size: 10.5px; font-weight: 700; letter-spacing: 0.8px; color: Theme.faint; vertical-alignment: center; }
+                    Text { text: L.t("KURULUM", "INSTALLED"); width: 84px; horizontal-alignment: right; font-size: 10.5px; font-weight: 700; letter-spacing: 0.8px; color: Theme.faint; vertical-alignment: center; }
+                    Text { width: 160px; }
                 }
 
                 Rectangle {
@@ -491,7 +493,7 @@ export component AppWindow inherits Window {
                         spacing: 10px;
                         Icon { x: (parent.width - self.width) / 2; data: Icons.search; size: 34px; color: Theme.faint; }
                         Text {
-                            text: search == "" ? "Burada gösterilecek program yok" : "\"" + search + "\" için sonuç yok";
+                            text: search == "" ? L.t("Burada gösterilecek program yok", "No programs to show here") : L.t("\"" + search + "\" için sonuç yok", "No results for \"" + search + "\"");
                             horizontal-alignment: center;
                             font-size: 14px;
                             color: Theme.muted;
@@ -506,7 +508,7 @@ export component AppWindow inherits Window {
                     padding: 28px;
                     spacing: 18px;
                     alignment: start;
-                    Text { text: "Ayarlar"; font-size: 24px; font-weight: 700; color: Theme.text; }
+                    Text { text: L.t("Ayarlar", "Settings"); font-size: 24px; font-weight: 700; color: Theme.text; }
 
                     Rectangle {
                         background: Theme.surface;
@@ -515,26 +517,32 @@ export component AppWindow inherits Window {
                         border-color: Theme.border;
                         VerticalLayout {
                             SettingRow {
-                                title: "Koyu tema";
-                                subtitle: "Arayüzü koyu ya da açık renklerle göster.";
+                                title: "Dil / Language";
+                                subtitle: L.t("Arayüz dili. İlk açılışta Windows diline göre seçilir.", "Interface language. Chosen from the Windows language on first launch.");
+                                Segmented { y: 15px; items: ["Türkçe", "English"]; current: L.en ? 1 : 0; changed(i) => { L.en = i == 1; root.language-changed(); } }
+                            }
+                            Rectangle { height: 1px; background: Theme.border; }
+                            SettingRow {
+                                title: L.t("Koyu tema", "Dark theme");
+                                subtitle: L.t("Arayüzü koyu ya da açık renklerle göster.", "Show the interface in dark or light colors.");
                                 Toggle { y: 23px; on: dark; toggled => { root.dark = !root.dark; root.theme-changed(); } }
                             }
                             Rectangle { height: 1px; background: Theme.border; }
                             SettingRow {
-                                title: "Sessiz kaldırmayı dene";
-                                subtitle: "Destekleyen programları pencere açmadan kaldırır (MSI ve sessiz kaldırıcısı olanlar).";
+                                title: L.t("Sessiz kaldırmayı dene", "Try silent uninstall");
+                                subtitle: L.t("Destekleyen programları pencere açmadan kaldırır (MSI ve sessiz kaldırıcısı olanlar).", "Removes supported programs without opening windows (MSI and programs with a silent uninstaller).");
                                 Toggle { y: 23px; on: opt-quiet; toggled => { root.opt-quiet = !root.opt-quiet; } }
                             }
                             Rectangle { height: 1px; background: Theme.border; }
                             SettingRow {
-                                title: "Önce geri yükleme noktası oluştur";
-                                subtitle: "Kaldırmadan önce Windows geri yükleme noktası alır. Sistem Koruması açık olmalı.";
+                                title: L.t("Önce geri yükleme noktası oluştur", "Create a restore point first");
+                                subtitle: L.t("Kaldırmadan önce Windows geri yükleme noktası alır. Sistem Koruması açık olmalı.", "Creates a Windows restore point before uninstalling. System Protection must be on.");
                                 Toggle { y: 23px; on: opt-restore; toggled => { root.opt-restore = !root.opt-restore; } }
                             }
                             Rectangle { height: 1px; background: Theme.border; }
                             SettingRow {
-                                title: "Kalıntıları tara";
-                                subtitle: "Kaldırmadan sonra geride kalan klasörleri, kısayolları ve kayıt anahtarlarını arar.";
+                                title: L.t("Kalıntıları tara", "Scan for leftovers");
+                                subtitle: L.t("Kaldırmadan sonra geride kalan klasörleri, kısayolları ve kayıt anahtarlarını arar.", "After uninstalling, looks for leftover folders, shortcuts and registry keys.");
                                 Toggle { y: 23px; on: opt-scan; toggled => { root.opt-scan = !root.opt-scan; } }
                             }
                         }
@@ -546,9 +554,9 @@ export component AppWindow inherits Window {
                         border-width: 1px;
                         border-color: Theme.border;
                         VerticalLayout { SettingRow {
-                            title: "Yedekler";
-                            subtitle: "Silinen kayıt anahtarlarının .reg yedekleri. Çift tıklayarak geri yükleyebilirsin.";
-                            Button { y: 16px; kind: 3; text: "Klasörü aç"; icon: Icons.folder; clicked => { root.open-backups(); } }
+                            title: L.t("Yedekler", "Backups");
+                            subtitle: L.t("Silinen kayıt anahtarlarının .reg yedekleri. Çift tıklayarak geri yükleyebilirsin.", ".reg backups of deleted registry keys. Double-click one to restore it.");
+                            Button { y: 16px; kind: 3; text: L.t("Klasörü aç", "Open folder"); icon: Icons.folder; clicked => { root.open-backups(); } }
                         } }
                     }
 
@@ -571,7 +579,7 @@ export component AppWindow inherits Window {
                                 spacing: 4px;
                                 Text { text: "Silgi " + version; font-size: 14px; font-weight: 700; color: Theme.text; }
                                 Text {
-                                    text: "Hafif, reklamsız ve açık kaynak Windows program kaldırıcı. MIT lisansı.\ngithub.com/serhatturkmen/silgi";
+                                    text: L.t("Hafif, reklamsız ve açık kaynak Windows program kaldırıcı. MIT lisansı.\ngithub.com/serhatturkmen/silgi", "A lightweight, ad-free, open-source uninstaller for Windows. MIT license.\ngithub.com/serhatturkmen/silgi");
                                     font-size: 12px;
                                     color: Theme.muted;
                                     wrap: word-wrap;
@@ -601,8 +609,8 @@ export component AppWindow inherits Window {
                         alignment: center;
                         horizontal-stretch: 1;
                         spacing: 2px;
-                        Text { text: selected-count + " program seçildi"; font-size: 13.5px; font-weight: 600; color: #ffffff; }
-                        Text { text: selected-size == "" ? "Toplu kaldırma" : "Toplam " + selected-size; font-size: 11.5px; color: #a7aebd; }
+                        Text { text: L.t(selected-count + " program seçildi", selected-count + " selected"); font-size: 13.5px; font-weight: 600; color: #ffffff; }
+                        Text { text: selected-size == "" ? L.t("Toplu kaldırma", "Batch uninstall") : L.t("Toplam ", "Total ") + selected-size; font-size: 11.5px; color: #a7aebd; }
                     }
                     Rectangle {
                         y: 12px;
@@ -610,12 +618,12 @@ export component AppWindow inherits Window {
                         width: ct.preferred-width + 28px;
                         border-radius: 9px;
                         background: cta.has-hover ? #ffffff1a : transparent;
-                        ct := Text { text: "Seçimi temizle"; color: #d5d9e2; font-weight: 600; }
+                        ct := Text { text: L.t("Seçimi temizle", "Clear selection"); color: #d5d9e2; font-weight: 600; }
                         cta := TouchArea { mouse-cursor: pointer; clicked => { root.clear-selection(); } }
                     }
                     Button {
                         y: 12px;
-                        text: "Seçilenleri kaldır";
+                        text: L.t("Seçilenleri kaldır", "Uninstall selected");
                         icon: Icons.trash;
                         clicked => { root.uninstall-selected(); }
                     }
@@ -659,17 +667,17 @@ export component AppWindow inherits Window {
                         HorizontalLayout {
                             spacing: 12px;
                             Check { checked: opt-quiet; toggled => { root.opt-quiet = !root.opt-quiet; } }
-                            Text { text: "Destekleyenlerde sessiz kaldır"; vertical-alignment: center; color: Theme.text; horizontal-stretch: 1; }
+                            Text { text: L.t("Destekleyenlerde sessiz kaldır", "Uninstall silently where supported"); vertical-alignment: center; color: Theme.text; horizontal-stretch: 1; }
                         }
                         HorizontalLayout {
                             spacing: 12px;
                             Check { checked: opt-restore; toggled => { root.opt-restore = !root.opt-restore; } }
-                            Text { text: "Önce geri yükleme noktası oluştur"; vertical-alignment: center; color: Theme.text; horizontal-stretch: 1; }
+                            Text { text: L.t("Önce geri yükleme noktası oluştur", "Create a restore point first"); vertical-alignment: center; color: Theme.text; horizontal-stretch: 1; }
                         }
                         HorizontalLayout {
                             spacing: 12px;
                             Check { checked: opt-scan; toggled => { root.opt-scan = !root.opt-scan; } }
-                            Text { text: "Sonra kalıntıları tara"; vertical-alignment: center; color: Theme.text; horizontal-stretch: 1; }
+                            Text { text: L.t("Sonra kalıntıları tara", "Scan for leftovers afterwards"); vertical-alignment: center; color: Theme.text; horizontal-stretch: 1; }
                         }
                     }
                 }
@@ -678,10 +686,10 @@ export component AppWindow inherits Window {
                     alignment: end;
                     spacing: 8px;
                     padding-top: 4px;
-                    Button { kind: 1; text: "Vazgeç"; clicked => { root.confirm-cancel(); } }
+                    Button { kind: 1; text: L.t("Vazgeç", "Cancel"); clicked => { root.confirm-cancel(); } }
                     Button {
                         kind: confirm-force ? 2 : 0;
-                        text: confirm-force ? "Zorla kaldır" : "Kaldır";
+                        text: confirm-force ? L.t("Zorla kaldır", "Force uninstall") : L.t("Kaldır", "Uninstall");
                         icon: confirm-force ? Icons.zap : Icons.trash;
                         clicked => { root.confirm-accept(); }
                     }
@@ -747,11 +755,11 @@ export component AppWindow inherits Window {
                 if job-phase == 1: HorizontalLayout {
                     spacing: 10px;
                     VerticalLayout { alignment: center; Dots { } }
-                    Text { text: "Açılan kaldırıcı pencerelerini tamamla. Silgi bekliyor."; font-size: 12px; color: Theme.muted; }
+                    Text { text: L.t("Açılan kaldırıcı pencerelerini tamamla. Silgi bekliyor.", "Finish any uninstaller windows that open. Silgi is waiting."); font-size: 12px; color: Theme.muted; }
                 }
                 if job-phase == 3: HorizontalLayout {
                     alignment: end;
-                    Button { text: "Tamam"; clicked => { root.job-close(); } }
+                    Button { text: L.t("Tamam", "Done"); clicked => { root.job-close(); } }
                 }
             }
 
@@ -772,11 +780,11 @@ export component AppWindow inherits Window {
                         alignment: center;
                         spacing: 3px;
                         horizontal-stretch: 1;
-                        Text { text: "Kalıntılar bulundu"; font-size: 16px; font-weight: 700; color: Theme.text; }
+                        Text { text: L.t("Kalıntılar bulundu", "Leftovers found"); font-size: 16px; font-weight: 700; color: Theme.text; }
                         Text { text: leftover-summary; font-size: 12.5px; color: Theme.muted; }
                     }
-                    Button { y: 3px; kind: 1; text: "Tümünü seç"; clicked => { root.set-all-leftovers(true); } }
-                    Button { y: 3px; kind: 1; text: "Hiçbiri"; clicked => { root.set-all-leftovers(false); } }
+                    Button { y: 3px; kind: 1; text: L.t("Tümünü seç", "Select all"); clicked => { root.set-all-leftovers(true); } }
+                    Button { y: 3px; kind: 1; text: L.t("Hiçbiri", "None"); clicked => { root.set-all-leftovers(false); } }
                 }
                 Rectangle {
                     vertical-stretch: 1;
@@ -795,7 +803,7 @@ export component AppWindow inherits Window {
                                 Check { y: 17px; checked: l.checked; toggled => { root.toggle-leftover(i); } }
                                 Icon {
                                     y: 17px;
-                                    data: l.kind == "Kayıt" ? Icons.key : l.kind == "Dosya" ? Icons.file : Icons.folder;
+                                    data: l.kind-id == 2 ? Icons.key : l.kind-id == 0 ? Icons.file : Icons.folder;
                                     size: 18px;
                                     color: Theme.muted;
                                 }
@@ -806,7 +814,7 @@ export component AppWindow inherits Window {
                                     Text { text: l.path; font-size: 12.5px; color: Theme.text; overflow: elide; }
                                     Text { text: l.program; font-size: 11px; color: Theme.faint; overflow: elide; }
                                 }
-                                if l.medium: Badge { y: 16px; text: "Emin değil"; tint: Theme.warning; }
+                                if l.medium: Badge { y: 16px; text: L.t("Emin değil", "Not sure"); tint: Theme.warning; }
                                 Badge { y: 16px; text: l.kind; }
                                 Text {
                                     width: 70px;
@@ -824,7 +832,7 @@ export component AppWindow inherits Window {
                     spacing: 10px;
                     Icon { y: 10px; data: Icons.shield; size: 16px; color: Theme.success; }
                     Text {
-                        text: "Dosyalar Çöp Kutusu'na taşınır. Kayıt anahtarları silinmeden önce yedeklenir.";
+                        text: L.t("Dosyalar Çöp Kutusu'na taşınır. Kayıt anahtarları silinmeden önce yedeklenir.", "Files are moved to the Recycle Bin. Registry keys are backed up before deletion.");
                         font-size: 12px;
                         color: Theme.muted;
                         vertical-alignment: center;
@@ -832,8 +840,8 @@ export component AppWindow inherits Window {
                         wrap: word-wrap;
                     }
                     if deleting: VerticalLayout { alignment: center; Dots { } }
-                    Button { kind: 1; text: "Atla"; enabled: !deleting; clicked => { root.skip-leftovers(); } }
-                    Button { text: "Seçilenleri sil"; icon: Icons.trash; enabled: !deleting; clicked => { root.delete-leftovers(); } }
+                    Button { kind: 1; text: L.t("Atla", "Skip"); enabled: !deleting; clicked => { root.skip-leftovers(); } }
+                    Button { text: L.t("Seçilenleri sil", "Delete selected"); icon: Icons.trash; enabled: !deleting; clicked => { root.delete-leftovers(); } }
                 }
             }
         }

@@ -8,11 +8,13 @@ pub struct Settings {
     pub quiet: bool,
     pub restore: bool,
     pub scan: bool,
+    /// "tr", "en" ya da boş (sistem dili)
+    pub lang: String,
 }
 
 impl Default for Settings {
     fn default() -> Self {
-        Settings { dark: true, quiet: false, restore: false, scan: true }
+        Settings { dark: true, quiet: false, restore: false, scan: true, lang: String::new() }
     }
 }
 
@@ -34,6 +36,7 @@ impl Settings {
                 "sessiz" => s.quiet = on,
                 "geri_yukleme" => s.restore = on,
                 "kalinti_tara" => s.scan = on,
+                "dil" => s.lang = v.trim().to_string(),
                 _ => {}
             }
         }
@@ -43,11 +46,12 @@ impl Settings {
     pub fn to_text(&self) -> String {
         let b = |x: bool| if x { "1" } else { "0" };
         format!(
-            "koyu_tema={}\nsessiz={}\ngeri_yukleme={}\nkalinti_tara={}\n",
+            "koyu_tema={}\nsessiz={}\ngeri_yukleme={}\nkalinti_tara={}\ndil={}\n",
             b(self.dark),
             b(self.quiet),
             b(self.restore),
-            b(self.scan)
+            b(self.scan),
+            self.lang
         )
     }
 
@@ -70,7 +74,7 @@ mod tests {
 
     #[test]
     fn roundtrip() {
-        let s = Settings { dark: false, quiet: true, restore: true, scan: false };
+        let s = Settings { dark: false, quiet: true, restore: true, scan: false, lang: "en".into() };
         assert_eq!(Settings::parse(&s.to_text()), s);
         assert_eq!(Settings::parse(""), Settings::default());
     }

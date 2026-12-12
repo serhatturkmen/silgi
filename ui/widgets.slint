@@ -1,4 +1,4 @@
-import { Theme, Icons } from "theme.slint";
+import { Theme, Icons, L } from "theme.slint";
 
 export component Icon inherits Path {
     in property <string> data;
@@ -141,7 +141,7 @@ export component Toggle inherits Rectangle {
 
 export component SearchBox inherits Rectangle {
     in-out property <string> text;
-    in property <string> placeholder: "Ara";
+    in property <string> placeholder: L.t("Ara", "Search");
     callback edited(string);
 
     height: 38px;

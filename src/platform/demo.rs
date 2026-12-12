@@ -110,7 +110,7 @@ pub fn scan_leftovers(p: &Program, include_entry: bool) -> Vec<Leftover> {
         Leftover { kind: LeftoverKind::Folder, path: format!(r"C:\ProgramData\{short}Updater"), reg: None, size_bytes: 3_100_000, confidence: Confidence::Medium, program: p.name.clone() },
     ];
     if include_entry {
-        v.push(Leftover { kind: LeftoverKind::Registry, path: format!(r"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{}  (kaldırma kaydı)", p.name), reg: None, size_bytes: 0, confidence: Confidence::High, program: p.name.clone() });
+        v.push(Leftover { kind: LeftoverKind::Registry, path: tf!(r"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{}  (kaldırma kaydı)", r"HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\{}  (uninstall entry)", p.name), reg: None, size_bytes: 0, confidence: Confidence::High, program: p.name.clone() });
     }
     v
 }

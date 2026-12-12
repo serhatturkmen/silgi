@@ -28,6 +28,14 @@ export global Theme {
     out property <length> radius-lg: 16px;
 }
 
+// Arayüz dili: L.t("Türkçe", "English")
+export global L {
+    in-out property <bool> en: false;
+    public pure function t(tr: string, e: string) -> string {
+        return en ? e : tr;
+    }
+}
+
 // Lucide (ISC lisansı) tarzı çizgi simgeleri, 24x24 görünüm alanı.
 export global Icons {
     out property <string> search: "M19 11a8 8 0 1 1-16 0a8 8 0 1 1 16 0 M21 21l-4.35-4.35";

@@ -2,11 +2,14 @@
 // Windows'ta konsol penceresi açılmasın.
 #![cfg_attr(windows, windows_subsystem = "windows")]
 
+#[macro_use]
+mod i18n;
 mod leftovers;
 mod model;
 mod platform;
 mod settings;
 
+use i18n::t;
 use model::*;
 use platform::Outcome;
 use slint::{ComponentHandle, Model, ModelRc, Rgba8Pixel, SharedPixelBuffer, SharedString, VecModel};
@@ -127,14 +130,14 @@ fn update_summary(st: &State, ui: &AppWindow) {
     let count = list.len();
     let summary = if count == 0 {
         if (st.page == 0 && ui.get_loading()) || (st.page == 1 && ui.get_store_loading()) {
-            "Programlar okunuyor".to_string()
+            t("Programlar okunuyor", "Reading programs").to_string()
         } else {
-            "Liste boş".to_string()
+            t("Liste boş", "Empty list").to_string()
         }
     } else if total > 0 {
-        format!("{count} program · {}", format_size(total))
+        tf!("{count} program · {}", "{count} programs · {}", format_size(total))
     } else {
-        format!("{count} uygulama")
+        tf!("{count} uygulama", "{count} apps")
     };
     ui.set_summary(summary.into());
     ui.set_desktop_count(count_text(st.desktop.len()));
@@ -279,26 +282,26 @@ fn open_confirm(st: &mut State, ui: &AppWindow, ids: Vec<String>, force: bool) {
         return;
     }
     let title = if force {
-        format!("{} zorla kaldırılsın mı?", programs[0].name)
+        tf!("{} zorla kaldırılsın mı?", "Force uninstall {}?", programs[0].name)
     } else if programs.len() == 1 {
-        format!("{} kaldırılsın mı?", programs[0].name)
+        tf!("{} kaldırılsın mı?", "Uninstall {}?", programs[0].name)
     } else {
-        format!("{} program kaldırılsın mı?", programs.len())
+        tf!("{} program kaldırılsın mı?", "Uninstall {} programs?", programs.len())
     };
     let text = if force {
-        "Programın kaldırıcısı çalıştırılmaz. Silgi programın klasörlerini, kısayollarını ve kayıt girdilerini arar, silmeden önce hepsini sana gösterir. Kaldırıcısı bozuk ya da eksik programlar için kullan.".to_string()
+        t("Programın kaldırıcısı çalıştırılmaz. Silgi programın klasörlerini, kısayollarını ve kayıt girdilerini arar, silmeden önce hepsini sana gösterir. Kaldırıcısı bozuk ya da eksik programlar için kullan.", "The program's uninstaller is not run. Silgi looks for its folders, shortcuts and registry entries and shows you everything before deleting. Use this for programs with a broken or missing uninstaller.").to_string()
     } else if programs.len() == 1 {
         if programs[0].kind == Kind::Store {
-            "Uygulama bu kullanıcı için kaldırılacak.".to_string()
+            t("Uygulama bu kullanıcı için kaldırılacak.", "The app will be removed for this user.").to_string()
         } else {
-            "Programın kendi kaldırıcısı çalıştırılacak. Açılan pencereleri tamamladıktan sonra Silgi kalıntıları arar.".to_string()
+            t("Programın kendi kaldırıcısı çalıştırılacak. Açılan pencereleri tamamladıktan sonra Silgi kalıntıları arar.", "The program's own uninstaller will run. After you finish its windows, Silgi scans for leftovers.").to_string()
         }
     } else {
         let mut names: Vec<String> = programs.iter().take(5).map(|p| format!("• {}", p.name)).collect();
         if programs.len() > 5 {
-            names.push(format!("ve {} program daha", programs.len() - 5));
+            names.push(tf!("ve {} program daha", "and {} more", programs.len() - 5));
         }
-        format!("Programlar sırayla kaldırılacak:\n{}", names.join("\n"))
+        tf!("Programlar sırayla kaldırılacak:\n{}", "Programs will be uninstalled one by one:\n{}", names.join("\n"))
     };
     let has_desktop = programs.iter().any(|p| p.kind == Kind::Desktop);
     st.pending = ids;
@@ -377,6 +380,7 @@ fn show_leftovers_or_finish(st: &mut State, ui: &AppWindow) {
         .map(|l| LeftoverRow {
             checked: l.confidence == Confidence::High,
             kind: l.kind.label().into(),
+            kind_id: match l.kind { LeftoverKind::File => 0, LeftoverKind::Folder => 1, LeftoverKind::Registry => 2 },
             path: l.path.clone().into(),
             size: format_size(l.size_bytes).into(),
             medium: l.confidence == Confidence::Medium,
@@ -400,8 +404,9 @@ fn update_leftover_summary(st: &State, ui: &AppWindow) {
     }
     let size = format_size(bytes);
     ui.set_leftover_summary(
-        format!(
+        tf!(
             "{} öge bulundu · {} seçili{}",
+            "{} items found · {} selected{}",
             job.leftovers.len(),
             count,
             if size.is_empty() { String::new() } else { format!(" ({size})") }
@@ -414,26 +419,26 @@ fn finish_job(st: &mut State, ui: &AppWindow, cleaned: usize, cleaned_bytes: u64
     let Some(job) = st.job.as_ref() else { return };
     let mut parts = Vec::new();
     if job.removed > 0 {
-        parts.push(format!("{} program kaldırıldı", job.removed));
+        parts.push(tf!("{} program kaldırıldı", "{} programs uninstalled", job.removed));
     }
     if cleaned > 0 {
         let size = format_size(cleaned_bytes);
         parts.push(if size.is_empty() {
-            format!("{cleaned} kalıntı temizlendi")
+            tf!("{cleaned} kalıntı temizlendi", "{cleaned} leftovers cleaned")
         } else {
-            format!("{cleaned} kalıntı temizlendi ({size})")
+            tf!("{cleaned} kalıntı temizlendi ({size})", "{cleaned} leftovers cleaned ({size})")
         });
     }
     if job.problems > 0 {
-        parts.push(format!("{} programda sorun çıktı", job.problems));
+        parts.push(tf!("{} programda sorun çıktı", "{} programs had problems", job.problems));
     }
     if errors > 0 {
-        parts.push(format!("{errors} öge silinemedi"));
+        parts.push(tf!("{errors} öge silinemedi", "{errors} items could not be deleted"));
     }
     if parts.is_empty() {
-        parts.push("Değişiklik yapılmadı".into());
+        parts.push(t("Değişiklik yapılmadı", "No changes made").into());
     }
-    ui.set_job_title(if job.problems > 0 || errors > 0 { "Tamamlandı, uyarılarla".into() } else { "Tamamlandı".into() });
+    ui.set_job_title(if job.problems > 0 || errors > 0 { t("Tamamlandı, uyarılarla", "Done, with warnings").into() } else { t("Tamamlandı", "Done").into() });
     ui.set_job_subtitle(parts.join(" · ").into());
     ui.set_deleting(false);
     ui.set_job_phase(3);
@@ -453,12 +458,12 @@ fn start_job(st: &mut State, ui: &AppWindow) {
     st.job_items.set_vec(
         programs
             .iter()
-            .map(|p| JobItem { name: p.name.clone().into(), status: "Sırada".into(), state: 0 })
+            .map(|p| JobItem { name: p.name.clone().into(), status: t("Sırada", "Queued").into(), state: 0 })
             .collect::<Vec<_>>(),
     );
-    ui.set_job_title(if force { "Zorla kaldırılıyor".into() } else { "Kaldırılıyor".into() });
+    ui.set_job_title(if force { t("Zorla kaldırılıyor", "Force uninstalling").into() } else { t("Kaldırılıyor", "Uninstalling").into() });
     ui.set_job_subtitle(
-        if programs.len() == 1 { "1 program".to_string() } else { format!("{} program sırayla kaldırılıyor", programs.len()) }.into(),
+        if programs.len() == 1 { t("1 program", "1 program").to_string() } else { tf!("{} program sırayla kaldırılıyor", "Uninstalling {} programs one by one", programs.len()) }.into(),
     );
     ui.set_job_phase(1);
     st.job = Some(Job { programs: programs.clone(), leftovers: Vec::new(), removed: 0, problems: 0 });
@@ -466,7 +471,7 @@ fn start_job(st: &mut State, ui: &AppWindow) {
     std::thread::spawn(move || {
         let mut warning = None;
         if restore {
-            job_post(JobMsg::Subtitle("Geri yükleme noktası oluşturuluyor…".into()));
+            job_post(JobMsg::Subtitle(t("Geri yükleme noktası oluşturuluyor…", "Creating a restore point…").into()));
             if let Err(e) = platform::create_restore_point() {
                 warning = Some(e);
             }
@@ -478,33 +483,33 @@ fn start_job(st: &mut State, ui: &AppWindow) {
         for (i, p) in programs.iter().enumerate() {
             job_post(JobMsg::Subtitle(format!("{} / {} · {}", i + 1, total, p.name)));
             if force {
-                job_post(JobMsg::Item(i, 1, "Kalıntılar aranıyor…".into()));
+                job_post(JobMsg::Item(i, 1, t("Kalıntılar aranıyor…", "Scanning for leftovers…").into()));
                 let found = platform::scan_leftovers(p, true);
-                job_post(JobMsg::Item(i, 2, format!("{} öge bulundu", found.len())));
+                job_post(JobMsg::Item(i, 2, tf!("{} öge bulundu", "{} items found", found.len())));
                 leftovers.extend(found);
                 continue;
             }
-            job_post(JobMsg::Item(i, 1, "Kaldırıcı çalışıyor…".into()));
+            job_post(JobMsg::Item(i, 1, t("Kaldırıcı çalışıyor…", "Uninstaller running…").into()));
             match platform::run_uninstall(p, quiet) {
                 Outcome::Removed => {
                     removed += 1;
                     if scan && p.kind == Kind::Desktop {
-                        job_post(JobMsg::Item(i, 1, "Kalıntılar aranıyor…".into()));
+                        job_post(JobMsg::Item(i, 1, t("Kalıntılar aranıyor…", "Scanning for leftovers…").into()));
                         let found = platform::scan_leftovers(p, false);
                         let n = found.len();
                         leftovers.extend(found);
                         job_post(JobMsg::Item(
                             i,
                             2,
-                            if n == 0 { "Kaldırıldı, temiz".into() } else { format!("Kaldırıldı · {n} kalıntı") },
+                            if n == 0 { t("Kaldırıldı, temiz", "Removed, clean").into() } else { tf!("Kaldırıldı · {n} kalıntı", "Removed · {n} leftovers") },
                         ));
                     } else {
-                        job_post(JobMsg::Item(i, 2, "Kaldırıldı".into()));
+                        job_post(JobMsg::Item(i, 2, t("Kaldırıldı", "Removed").into()));
                     }
                 }
                 Outcome::StillPresent => {
                     problems += 1;
-                    job_post(JobMsg::Item(i, 3, "Hâlâ kurulu görünüyor".into()));
+                    job_post(JobMsg::Item(i, 3, t("Hâlâ kurulu görünüyor", "Still appears installed").into()));
                 }
                 Outcome::Failed(e) => {
                     problems += 1;
@@ -552,6 +557,8 @@ fn delete_selected_leftovers(st: &mut State, ui: &AppWindow) {
 fn main() -> Result<(), slint::PlatformError> {
     let ui = AppWindow::new()?;
     let settings = settings::Settings::load();
+    i18n::set_english(i18n::resolve(&settings.lang));
+    ui.global::<L>().set_en(i18n::is_en());
     ui.set_dark(settings.dark);
     ui.set_opt_quiet(settings.quiet);
     ui.set_opt_restore(settings.restore);
@@ -715,6 +722,15 @@ fn main() -> Result<(), slint::PlatformError> {
     ui.on_open_backups(platform::open_backups);
     ui.on_theme_changed(|| {
         with(save_settings);
+    });
+    ui.on_language_changed(|| {
+        with(|st, ui| {
+            let en = ui.global::<L>().get_en();
+            i18n::set_english(en);
+            st.settings.lang = if en { "en" } else { "tr" }.into();
+            save_settings(st, ui);
+            refresh_rows(st, ui);
+        });
     });
 
     load_desktop();
