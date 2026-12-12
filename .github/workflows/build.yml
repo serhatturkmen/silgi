@@ -3,8 +3,9 @@ name: build
 on:
   push:
     branches: [master]
-    tags: ["v*"]
   pull_request:
+  release:
+    types: [published]
 
 permissions:
   contents: write
@@ -21,7 +22,7 @@ jobs:
       - name: Portable exe
         shell: pwsh
         run: |
-          $name = if ("${{ github.ref_type }}" -eq "tag") { "silgi-${{ github.ref_name }}-portable.exe" } else { "silgi-portable.exe" }
+          $name = if ("${{ github.event_name }}" -eq "release") { "silgi-${{ github.ref_name }}-portable.exe" } else { "silgi-portable.exe" }
           Copy-Item target/release/silgi.exe $name
           "EXE=$name" | Out-File -FilePath $env:GITHUB_ENV -Append
       - uses: actions/upload-artifact@v4
@@ -29,7 +30,7 @@ jobs:
           name: silgi
           path: ${{ env.EXE }}
       - name: Release
-        if: startsWith(github.ref, 'refs/tags/v')
+        if: github.event_name == 'release'
         uses: softprops/action-gh-release@v2
         with:
           name: Silgi ${{ github.ref_name }}
