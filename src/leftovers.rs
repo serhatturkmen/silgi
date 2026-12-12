@@ -184,16 +184,16 @@ mod tests {
 
         let vlc = program("VLC media player", "VideoLAN", &pf.join("VideoLAN/VLC").to_string_lossy());
         let res = scan_files(&vlc, &roots);
-        let paths: Vec<String> = res.iter().map(|l| l.path.clone()).collect();
+        let paths: Vec<String> = res.iter().map(|l| l.path.replace('\\', "/")).collect();
         assert!(paths.iter().any(|p| p.ends_with("VideoLAN/VLC")), "{paths:?}");
         assert!(paths.iter().any(|p| p.ends_with("VLC media player.lnk")), "{paths:?}");
         assert!(!paths.iter().any(|p| p.ends_with("Microsoft")));
-        let vlc_dir = res.iter().find(|l| l.path.ends_with("VideoLAN/VLC")).unwrap();
+        let vlc_dir = res.iter().find(|l| l.path.replace('\\', "/").ends_with("VideoLAN/VLC")).unwrap();
         assert_eq!(vlc_dir.size_bytes, 4);
 
         let ff = program("Mozilla Firefox (x64 tr)", "Mozilla", "");
         let res = scan_files(&ff, &roots);
-        let paths: Vec<String> = res.iter().map(|l| l.path.clone()).collect();
+        let paths: Vec<String> = res.iter().map(|l| l.path.replace('\\', "/")).collect();
         assert!(paths.iter().any(|p| p.ends_with("Mozilla/Firefox")), "{paths:?}");
         assert!(!paths.iter().any(|p| p.ends_with("Thunderbird")));
         assert!(!paths.iter().any(|p| p.ends_with("Mozilla")));

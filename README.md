@@ -4,6 +4,8 @@
 
 <h1 align="center">Silgi</h1>
 
+<p align="center"><b>Türkçe</b> · <a href="README.en.md">English</a></p>
+
 <p align="center">
   Hafif, reklamsız ve açık kaynak Windows program kaldırıcı.<br>
   Rust + <a href="https://slint.dev">Slint</a> ile yazıldı. Tek exe, kurulum gerektirmez.
@@ -49,7 +51,11 @@ Kaldırıcı yanlış bir şeyi silerse başka bir programı bozabilir. Silgi bu
 
 ## İndirme
 
-[Releases](https://github.com/serhatturkmen/silgi/releases) sayfasından `silgi.exe` dosyasını indir ve çalıştır. Programları kaldırabilmek için yönetici izni ister.
+[Releases](https://github.com/serhatturkmen/silgi/releases/latest) sayfasından `silgi-vX.Y.Z-portable.exe` dosyasını indir ve çalıştır.
+
+- **Taşınabilir (portable):** Kurulum gerekmez. Tek exe dosyasıdır, USB bellekten de çalışır.
+- Programları kaldırabilmek için yönetici izni ister.
+- Ayarlar ve kayıt yedekleri `%LOCALAPPDATA%\Silgi` klasöründe tutulur. Uygulamayı bırakmak için exe'yi ve bu klasörü silmen yeterli.
 
 > İmzasız exe dosyalarında Windows SmartScreen uyarı verebilir. "Ek bilgi > Yine de çalıştır" ile açabilirsin. Kaynak kodu açık olduğu için istersen kendin de derleyebilirsin.
 
